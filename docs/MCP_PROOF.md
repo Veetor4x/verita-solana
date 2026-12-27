@@ -1,6 +1,6 @@
 # verita-solana answers through Telegraph MCP: 2026-12-27 (UTC)
 
-**Outcome: verita-solana (id 6362) answered two paid asks sent through the Telegraph MCP server, one for each of its intents, for $0.02 of test USDC in total. Both answers matched direct reads of a Solana node, and Telegraph's reshaped fields matched the miner's raw answers.**
+**Outcome: verita-solana (id 6362) answered two paid asks sent through the Telegraph MCP server, one for each of its intents, for $0.02 of test USDC in total. Both answers matched direct reads of a Solana node (A also on a second, separate node), and Telegraph's reshaped fields matched the miner's raw answers.**
 
 **The miner was named in both asks** (`telegraph_ask_miner`). This shows that the network can reach, pay and sign for verita-solana. It does not show that the network picks verita-solana by itself.
 
@@ -55,7 +55,16 @@ Reshaped answer, every field `ok`:
 | Direct node read, after | 08:28:40.817 (slot 486530300) | 746409.112093 |
 | Direct node read, later | 08:29:01.054 (slot 486530396) | 746391.612093 |
 
-The wallet is in use: its balance fell by 17.5 USDC between the last two reads, after the miner had answered.
+These direct reads used `api.mainnet-beta.solana.com`. The wallet is in use: its balance fell by 17.5 USDC after the miner had answered.
+
+**Check on a separate node.** `solana-rpc.publicnode.com` (a different node, by its `getIdentity`) refuses balance calls, but its transaction history gives the balance at that moment. The wallet's USDC account `7dQmths1cyCQ4xaC5KcVfXz4BvVWtnHc3hcgnfnE1PBx` changed twice around the ask:
+
+| Slot | Time (UTC) | USDC before | USDC after |
+|---|---|---|---|
+| 486530186 | 08:28:15 | 746424.817735 | **746409.112093** |
+| 486530341 | 08:28:48 | **746409.112093** | 746391.612093 |
+
+So the balance was 746409.112093 USDC from 08:28:15 to 08:28:48, which covers the miner's read at 08:28:40.
 
 ## B. Transaction
 
@@ -92,8 +101,9 @@ Reshaped answer, every field `ok`:
 
 ## Problems and limits
 
-- **The node used for checking is not fully independent.** The direct reads went to `api.mainnet-beta.solana.com`, which is also the first node this miner uses. The calls were separate, but the source is the same.
-- The other reachable node, `solana-rpc.publicnode.com`, could not help: it refused the balance call (HTTP 403) and returned no record of the transaction. It is this miner's backup node, so the backup may not cover these two questions.
+- **B was not confirmed on a separate node.** The direct read went to `api.mainnet-beta.solana.com`, which is also the first node this miner uses. `solana-rpc.publicnode.com` no longer has the transaction: "Block 482114332 cleaned up, does not exist on node".
+- Five other public addresses were tried. `api.mainnet.solana.com` answered with the same facts, but it reports the same node identity as `api.mainnet-beta.solana.com`. dRPC and Ankr refuse Solana calls without a paid plan or key, and OnFinality was rate-limited. LeoRPC returned an internal error.
+- PublicNode is this miner's backup node. It refuses the wallet lookup used in these checks and drops blocks after a few days, so it may not be able to stand in for the first node on questions like these.
 - In B, the reshaped answer gives the amount as `value_eth`, although it is SOL. The intent has no currency field. The raw answer adds `symbol: "SOL"` and `value_native`.
 - `telegraph_ranking` says both intents are "Not ranked yet: an ask goes to a miner the node's LLM picks."
 
