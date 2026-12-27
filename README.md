@@ -17,6 +17,8 @@ Chains: **Solana (mainnet), Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Cha
 | `WALLET_BALANCE_CHECK_GENERAL` | **Approved**: "passed 4 of 5 graded questions; needed 3" |
 | `ONCHAIN_TX_LOOKUP_GENERAL` | Live and routable, **not graded yet**: "could not be validated on our side" (last cause: grade_error) |
 
+**Paid proof:** both intents answered a paid ask through the Telegraph MCP server, with signal and receipt hashes: [docs/MCP_PROOF.md](docs/MCP_PROOF.md).
+
 ### What went wrong first
 The first validation was rejected on 24 December: only 1 of 5 graded transaction answers passed. Telegraph does not publish the questions, so the exact cause is not proven. Testing with public questions showed real mistakes, all fixed the same day:
 - Old Ethereum transactions (before about mid-2022) came back as `not_found`, because one free node had dropped that history. Now every node is asked.
